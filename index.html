@@ -28,6 +28,7 @@ section.card .num{color:#5a5a5a;font-weight:700;font-size:13px;letter-spacing:.0
 .cbox button:disabled{opacity:.5;cursor:default}
 .cbox .msg{font-size:14px;color:#4a4a4a;margin:0 0 8px;min-height:0}
 .cbox .touch{margin-top:2px}
+.redpdf{font:inherit;font-weight:700;cursor:pointer}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e5a58"><meta name="robots" content="noindex"><link rel="icon" href="icon-192.png"><script src="pwa.js" defer></script></head><body>
 <div class="wrap">
 <h1>DIU cardio-gériatrie : fiches de révision</h1>
@@ -192,7 +193,9 @@ section.card .num{color:#5a5a5a;font-weight:700;font-size:13px;letter-spacing:.0
 <nav class="touches">
 <a class="touch" href="stemi.html">Cours détaillé</a>
 <a class="touch" href="enoxaparine-stemi.html" style="background:#b3261e;color:#fff;border-color:#b3261e">Énoxaparine dans le STEMI</a>
+<button type="button" class="touch redpdf" data-pdf="fiche-enoxaparine-stemi.pdf" data-name="enoxaparine-stemi.pdf" style="background:#b3261e;color:#fff;border-color:#b3261e">Énoxaparine (PDF)</button>
 <a class="touch" href="heparine-stemi.html" style="background:#b3261e;color:#fff;border-color:#b3261e">Héparine non fractionnée dans le STEMI</a>
+<button type="button" class="touch redpdf" data-pdf="fiche-heparine-stemi.pdf" data-name="heparine-non-fractionnee-stemi.pdf" style="background:#b3261e;color:#fff;border-color:#b3261e">Héparine non fractionnée (PDF)</button>
 <a class="touch" href="stemi-fiche.html">Fiche mémo</a>
 <a class="touch" href="stemi-cas.html">Cas cliniques (10)</a>
 <a class="touch" href="ecoute-m6.html">Écouter le cours</a>
@@ -242,6 +245,7 @@ section.card .num{color:#5a5a5a;font-weight:700;font-size:13px;letter-spacing:.0
 <nav class="touches">
 <a class="touch" href="sca.html">Cours détaillé</a>
 <a class="touch" href="algo-nstemi.html" style="background:#b3261e;color:#fff;border-color:#b3261e">Algorithme NSTEMI</a>
+<button type="button" class="touch redpdf" data-pdf="algo-nstemi.pdf" data-name="algorithme-nstemi.pdf" style="background:#b3261e;color:#fff;border-color:#b3261e">Algorithme NSTEMI (PDF)</button>
 <a class="touch" href="sca.html#ecouter">Écouter le cours</a>
 <a class="touch" href="sca-fiche.html">Fiche mémo</a>
 <a class="touch" href="sca-cas.html">Cas cliniques</a>
@@ -777,5 +781,21 @@ document.querySelectorAll('.pdfbox').forEach(setupBox);
 
 </script>
 <script src="fs.js"></script>
+
+<script>
+document.querySelectorAll('.redpdf').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    const old=btn.textContent; btn.disabled=true; btn.textContent='…';
+    try{
+      const bytes=new Uint8Array(await (await fetch(btn.dataset.pdf)).arrayBuffer());
+      const api=window.claude&&window.claude.use;
+      const dl=api?await Promise.resolve().then(()=>api.call(window.claude,'downloads')).catch(()=>null):null;
+      await saveFile(dl, btn.dataset.name, bytes);
+      btn.textContent='✓';
+    }catch(e){ btn.textContent='Erreur'; }
+    setTimeout(()=>{btn.textContent=old;btn.disabled=false;},1500);
+  });
+});
+</script>
 </body></html>
 
